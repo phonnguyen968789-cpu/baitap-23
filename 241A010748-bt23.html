@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game kiểm tra tốc độ</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #eaf2f8;
+        }
+
+        h1 {
+            color: #1e3a5f;
+            margin-top: 30px;
+        }
+
+        .thongtin {
+            margin: 20px;
+            font-size: 20px;
+        }
+
+        #arena {
+            width: 600px;
+            height: 400px;
+            background: #d5e8f7;
+            border: 3px solid #2471a3;
+            margin: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #target {
+            width: 30px;
+            height: 30px;
+            background: red;
+            border-radius: 50%;
+            position: absolute;
+            cursor: pointer;
+            display: none;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: #2471a3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #154360;
+        }
+
+        #ketqua {
+            font-size: 22px;
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>GAME KIỂM TRA TỐC ĐỘ</h1>
+
+    <div class="thongtin">
+        Điểm: <span id="score">0</span>
+        &nbsp;&nbsp;&nbsp;
+        Thời gian: <span id="time">30</span> giây
+    </div>
+
+    <button onclick="batDau()">Bắt đầu trò chơi</button>
+
+    <br><br>
+
+    <div id="arena">
+        <div id="target" onclick="tinhDiem()"></div>
+    </div>
+
+    <p id="ketqua"></p>
+
+    <script>
+        let diem = 0;
+        let thoiGian = 30;
+        let dongHo;
+        let diChuyen;
+        let dangChoi = false;
+
+        let target = document.getElementById("target");
+        let arena = document.getElementById("arena");
+
+        // Di chuyển mục tiêu đến vị trí ngẫu nhiên
+        function diChuyenMucTieu() {
+            let maxLeft = arena.clientWidth - target.offsetWidth;
+            let maxTop = arena.clientHeight - target.offsetHeight;
+
+            let left = Math.random() * maxLeft;
+            let top = Math.random() * maxTop;
+
+            target.style.left = left + "px";
+            target.style.top = top + "px";
+        }
+
+        // Bắt đầu trò chơi
+        function batDau() {
+            clearInterval(dongHo);
+            clearInterval(diChuyen);
+
+            diem = 0;
+            thoiGian = 30;
+            dangChoi = true;
+
+            document.getElementById("score").innerText = diem;
+            document.getElementById("time").innerText = thoiGian;
+            document.getElementById("ketqua").innerText = "";
+
+            target.style.display = "block";
+
+            diChuyenMucTieu();
+
+            diChuyen = setInterval(function() {
+                if (dangChoi) {
+                    diChuyenMucTieu();
+                }
+            }, 1000);
+
+            dongHo = setInterval(function() {
+                thoiGian--;
+
+                document.getElementById("time").innerText = thoiGian;
+
+                if (thoiGian <= 0) {
+                    ketThuc();
+                }
+            }, 1000);
+        }
+
+        // Tính điểm khi click trúng mục tiêu
+        function tinhDiem() {
+            if (dangChoi) {
+                diem++;
+
+                document.getElementById("score").innerText = diem;
+
+                diChuyenMucTieu();
+            }
+        }
+
+        // Kết thúc trò chơi
+        function ketThuc() {
+            dangChoi = false;
+
+            clearInterval(dongHo);
+            clearInterval(diChuyen);
+
+            target.style.display = "none";
+
+            document.getElementById("ketqua").innerText =
+                "Trò chơi kết thúc! Tổng điểm: " + diem;
+        }
+    </script>
+
+</body>
+</html>
